@@ -1,0 +1,2540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Halka boss — Daily Calorie, BMR &amp; Desi Food Tracker</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --emerald: #059669;
+      --emerald-hover: #047857;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --teal: #0d9488;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+      --indigo: #4f46e5;
+      --indigo-soft: #eef2ff;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 16px 48px;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #0f766e 100%);
+      color: #ffffff;
+      padding: 16px 0;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(6, 78, 59, 0.18);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: #a7f3d0;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-nav {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .date-nav button {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      padding: 6px 9px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .date-nav button:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .date-nav input[type="date"] {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 4px 6px;
+      outline: none;
+    }
+
+    .date-nav input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      cursor: pointer;
+    }
+
+    .btn-header {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+
+    .btn-header:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    /* Cards & Bento Grid */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-emerald {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .badge-blue {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid var(--blue-border);
+    }
+
+    .badge-amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+
+    .badge-red {
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid var(--red-border);
+    }
+
+    /* Coach Flash Analysis Banner */
+    .coach-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+      border: 1.5px solid #86efac;
+      margin-bottom: 20px;
+    }
+
+    .coach-card.status-warn {
+      background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%);
+      border-color: #fcd34d;
+    }
+
+    .coach-card.status-alert {
+      background: linear-gradient(135deg, #ffffff 0%, #fef2f2 100%);
+      border-color: #fca5a5;
+    }
+
+    .coach-summary {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 14px;
+      line-height: 1.55;
+    }
+
+    .coach-pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .pillar {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .pillar-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-subtle);
+      margin-bottom: 4px;
+    }
+
+    .pillar-value {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .pillar-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Top Bento Row: Daily Ring + BMR + Weight Goal */
+    .bento-top {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    /* Progress Ring & Balance */
+    .ring-wrap {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+
+    .ring-box {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      flex-shrink: 0;
+    }
+
+    .ring-box svg {
+      transform: rotate(-90deg);
+      width: 132px;
+      height: 132px;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .ring-number {
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .ring-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-subtle);
+      margin-top: 2px;
+    }
+
+    .balance-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stat-mini {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .stat-mini span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-subtle);
+      font-weight: 600;
+    }
+
+    .stat-mini strong {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .goal-edit-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald);
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .macros-box {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .macro-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .progress-track {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Forms & Inputs */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: none;
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--emerald);
+      color: #ffffff;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--emerald-hover);
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .btn-blue:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: #ffffff;
+    }
+
+    .btn-amber:hover {
+      background: #b45309;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    /* BMR Banner inside card */
+    .bmr-highlight {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+
+    .bmr-highlight .big {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--emerald);
+      line-height: 1.1;
+    }
+
+    .bmr-highlight .sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .unit-pills {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .unit-pills button {
+      border: none;
+      background: transparent;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 6px;
+      color: var(--text-muted);
+    }
+
+    .unit-pills button.active {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+
+    /* Weight Planner Highlights */
+    .plan-kpis {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .plan-kpi {
+      border-radius: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .plan-kpi.goal {
+      background: var(--blue-soft);
+      border-color: var(--blue-border);
+    }
+
+    .plan-kpi.burn {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+    }
+
+    .plan-kpi span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .plan-kpi strong {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    /* Bottom Main Grid: Logger + Daily Log */
+    .bento-bottom {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* Auto-Suggest Dropdown */
+    .suggest-wrapper {
+      position: relative;
+    }
+
+    .food-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .suggest-list {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      max-height: 260px;
+      overflow-y: auto;
+      z-index: 30;
+      display: none;
+    }
+
+    .suggest-list.open {
+      display: block;
+    }
+
+    .suggest-item {
+      padding: 9px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .suggest-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggest-item:hover, .suggest-item.active {
+      background: var(--emerald-soft);
+    }
+
+    .suggest-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .suggest-meta {
+      font-size: 0.74rem;
+      color: var(--text-subtle);
+    }
+
+    .suggest-kcal {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--emerald);
+      white-space: nowrap;
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .chip:hover {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    /* Activity Quick Box */
+    .activity-box {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Log Table / List */
+    .log-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+
+    .log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-alt);
+    }
+
+    .log-item.activity {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .log-item-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .log-item-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .log-item-sub {
+      font-size: 0.76rem;
+      color: var(--text-subtle);
+      margin-top: 2px;
+    }
+
+    .log-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .kcal-pill {
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+    }
+
+    .kcal-pill.food {
+      color: var(--emerald);
+    }
+
+    .kcal-pill.burn {
+      color: var(--amber);
+    }
+
+    .icon-btn {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+
+    .icon-btn.del:hover {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 460px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-subtle);
+      font-size: 0.88rem;
+      border: 1px dashed var(--border-strong);
+      border-radius: 12px;
+    }
+
+    @media (max-width: 1024px) {
+      .bento-top {
+        grid-template-columns: 1fr;
+      }
+      .bento-bottom {
+        grid-template-columns: 1fr;
+      }
+      .coach-pillars {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .ring-wrap {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .ring-box {
+        margin: 0 auto;
+      }
+      .form-grid-3 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+            <circle cx="12" cy="12" r="4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Halka boss</h1>
+          <p>Smart Desi Calorie, BMR &amp; Weight Goal Companion</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="date-nav">
+          <button type="button" id="prevDayBtn" title="Previous Day" aria-label="Previous Day">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <input type="date" id="datePicker" aria-label="Selected Date" />
+          <button type="button" id="nextDayBtn" title="Next Day" aria-label="Next Day">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+        <button type="button" class="btn-header" id="todayBtn">Today</button>
+        <button type="button" class="btn-header" id="exportCsvBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export CSV
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Coach Flash Analysis Banner -->
+    <section class="card coach-card" id="coachCard" aria-live="polite">
+      <div class="card-header">
+        <div class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <span>Coach Flash Analysis</span>
+          <span class="badge badge-emerald" id="coachStatusBadge">On Track</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-outline btn-sm" id="refreshCoachBtn">Refresh</button>
+          <button type="button" class="btn btn-outline btn-sm" id="toggleCoachBtn">Hide</button>
+        </div>
+      </div>
+
+      <div id="coachBody">
+        <p class="coach-summary" id="coachSummaryText">Loading your personalized daily calorie and timeline analysis...</p>
+        <div class="coach-pillars">
+          <div class="pillar">
+            <div class="pillar-label">1. Daily Requirement</div>
+            <div class="pillar-value" id="pillarReqVal">—</div>
+            <div class="pillar-sub" id="pillarReqSub">—</div>
+          </div>
+          <div class="pillar">
+            <div class="pillar-label">2. Today's Performance</div>
+            <div class="pillar-value" id="pillarPerfVal">—</div>
+            <div class="pillar-sub" id="pillarPerfSub">—</div>
+          </div>
+          <div class="pillar">
+            <div class="pillar-label">3. Goal Timeline Forecast</div>
+            <div class="pillar-value" id="pillarTimeVal">—</div>
+            <div class="pillar-sub" id="pillarTimeSub">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top Bento Row -->
+    <section class="bento-top">
+      <!-- Card 1: Daily Progress & Macros -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>Daily Calorie Balance</span>
+          </div>
+          <button type="button" class="goal-edit-inline" id="editGoalBtn" title="Click to edit daily calorie goal">
+            Goal: <span id="goalHeaderVal">2,000</span> kcal ✎
+          </button>
+        </div>
+
+        <div class="ring-wrap">
+          <div class="ring-box">
+            <svg viewBox="0 0 132 132">
+              <circle cx="66" cy="66" r="56" fill="none" stroke="#e2e8f0" stroke-width="11"/>
+              <circle id="ringCircle" cx="66" cy="66" r="56" fill="none" stroke="#059669" stroke-width="11" stroke-linecap="round" stroke-dasharray="351.86" stroke-dashoffset="351.86"/>
+            </svg>
+            <div class="ring-center">
+              <span class="ring-number" id="ringRemainingVal">2,000</span>
+              <span class="ring-label" id="ringRemainingLabel">kcal left</span>
+            </div>
+          </div>
+
+          <div class="balance-grid">
+            <div class="stat-mini">
+              <span>Today's Goal</span>
+              <strong id="statGoal">2,000</strong>
+            </div>
+            <div class="stat-mini">
+              <span>Food Intake</span>
+              <strong id="statConsumed" style="color:#059669;">0</strong>
+            </div>
+            <div class="stat-mini">
+              <span>Burned</span>
+              <strong id="statBurned" style="color:#d97706;">0</strong>
+            </div>
+            <div class="stat-mini">
+              <span>Net Calories</span>
+              <strong id="statNet">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="macros-box">
+          <div class="macro-item">
+            <label><span>Protein</span><span id="proteinVal">0g</span></label>
+            <div class="progress-track"><div class="progress-fill" id="proteinBar" style="width:0%; background:#059669;"></div></div>
+          </div>
+          <div class="macro-item">
+            <label><span>Carbs</span><span id="carbsVal">0g</span></label>
+            <div class="progress-track"><div class="progress-fill" id="carbsBar" style="width:0%; background:#2563eb;"></div></div>
+          </div>
+          <div class="macro-item">
+            <label><span>Fats</span><span id="fatsVal">0g</span></label>
+            <div class="progress-track"><div class="progress-fill" id="fatsBar" style="width:0%; background:#d97706;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: BMR Details & Unlimited Recalculator -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <span>BMR Details &amp; Stats</span>
+          </div>
+          <div class="unit-pills" role="group" aria-label="Measurement units">
+            <button type="button" id="unitMetricBtn" class="active">Metric</button>
+            <button type="button" id="unitImperialBtn">Imperial</button>
+          </div>
+        </div>
+
+        <div class="bmr-highlight">
+          <div>
+            <div class="sub">Basal Metabolic Rate (BMR)</div>
+            <div class="big"><span id="dashBmrVal">1,680</span> <span style="font-size:0.85rem;font-weight:700;">kcal/day</span></div>
+          </div>
+          <div style="text-align:right;">
+            <div class="sub">Maintenance (TDEE)</div>
+            <div style="font-size:1.05rem;font-weight:800;color:#0f172a;"><span id="dashTdeeVal">2,310</span> kcal</div>
+            <span class="badge badge-emerald" id="bmrUpdatedTag" style="margin-top:3px;">Ready</span>
+          </div>
+        </div>
+
+        <form id="bmrForm" novalidate>
+          <div class="form-grid-2" style="margin-bottom:8px;">
+            <div class="field">
+              <label for="bmrSex">Sex</label>
+              <select id="bmrSex" class="select">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bmrAge">Age (years)</label>
+              <input type="number" id="bmrAge" class="input" min="14" max="100" value="30" required />
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-bottom:8px;" id="metricInputs">
+            <div class="field">
+              <label for="bmrWeightKg">Weight (kg)</label>
+              <input type="number" id="bmrWeightKg" class="input" min="30" max="350" step="0.1" value="75" />
+            </div>
+            <div class="field">
+              <label for="bmrHeightCm">Height (cm)</label>
+              <input type="number" id="bmrHeightCm" class="input" min="90" max="250" step="0.5" value="175" />
+            </div>
+          </div>
+
+          <div class="form-grid-3" style="margin-bottom:8px; display:none;" id="imperialInputs">
+            <div class="field">
+              <label for="bmrWeightLbs">Weight (lbs)</label>
+              <input type="number" id="bmrWeightLbs" class="input" min="66" max="770" step="0.5" value="165" />
+            </div>
+            <div class="field">
+              <label for="bmrHeightFt">Height (ft)</label>
+              <input type="number" id="bmrHeightFt" class="input" min="3" max="8" value="5" />
+            </div>
+            <div class="field">
+              <label for="bmrHeightIn">Height (in)</label>
+              <input type="number" id="bmrHeightIn" class="input" min="0" max="11" value="9" />
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:10px;">
+            <label for="bmrActivity">Activity Level</label>
+            <select id="bmrActivity" class="select">
+              <option value="1.2">Sedentary (desk job, little exercise)</option>
+              <option value="1.375" selected>Lightly Active (1–3 workouts/wk)</option>
+              <option value="1.55">Moderately Active (3–5 workouts/wk)</option>
+              <option value="1.725">Very Active (6–7 workouts/wk)</option>
+              <option value="1.9">Athlete / Physical Job</option>
+            </select>
+          </div>
+
+          <button type="submit" id="calcBmrBtn" class="btn btn-primary" style="background:#059669; color:#ffffff; font-weight:800;">
+            Recalculate &amp; Save BMR
+          </button>
+        </form>
+      </div>
+
+      <!-- Card 3: Target Weight & Weeks Planner -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+            <span>Target Weight Planner</span>
+          </div>
+          <span class="badge badge-blue" id="planModeBadge">Fat Loss</span>
+        </div>
+
+        <div class="plan-kpis">
+          <div class="plan-kpi goal">
+            <span>Today's Recommended Goal</span>
+            <strong id="planTodayGoal">1,810 kcal</strong>
+          </div>
+          <div class="plan-kpi burn">
+            <span>Remaining Burn Today</span>
+            <strong id="planRemainingBurn">0 kcal</strong>
+          </div>
+        </div>
+
+        <form id="weightPlanForm" novalidate>
+          <div class="form-grid-3" style="margin-bottom:10px;">
+            <div class="field">
+              <label for="planCurrentKg">Current (kg)</label>
+              <input type="number" id="planCurrentKg" class="input" min="30" max="350" step="0.1" value="75" />
+            </div>
+            <div class="field">
+              <label for="planTargetKg">Target (kg)</label>
+              <input type="number" id="planTargetKg" class="input" min="30" max="350" step="0.1" value="70" />
+            </div>
+            <div class="field">
+              <label for="planWeeks">Weeks</label>
+              <input type="number" id="planWeeks" class="input" min="1" max="104" value="10" />
+            </div>
+          </div>
+
+          <div style="font-size:0.78rem; color:var(--text-muted); background:var(--surface-alt); border:1px solid var(--border); border-radius:10px; padding:8px 10px; margin-bottom:10px;" id="planFormulaNote">
+            Target: lose 5.0 kg in 10 weeks (~500 kcal/day deficit).
+          </div>
+
+          <button type="submit" class="btn btn-blue" style="width:100%;">
+            Update Plan &amp; Sync Today's Goal
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Bottom Bento Row: Food & Activity Logger + Daily Log -->
+    <section class="bento-bottom">
+      <!-- Logger Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            <span>Add Desi Food or Meal</span>
+          </div>
+          <span class="badge badge-emerald">140+ Desi Foods</span>
+        </div>
+
+        <form id="foodForm" autocomplete="off">
+          <div class="field suggest-wrapper" style="margin-bottom:10px;">
+            <label for="foodNameInput">
+              <span>Food Name (Type Desi dish or any meal)</span>
+              <span id="lookupStatus" style="font-weight:600; color:#059669;"></span>
+            </label>
+            <div class="food-input-row">
+              <input type="text" id="foodNameInput" class="input" placeholder="e.g., Chicken Biryani, Aloo Paratha, Dal Makhani, Chai..." required />
+              <button type="button" id="searchCaloriesBtn" class="btn btn-outline btn-sm" style="white-space:nowrap;">
+                🔍 Search Calories
+              </button>
+            </div>
+            <div class="suggest-list" id="suggestList" role="listbox"></div>
+          </div>
+
+          <div class="form-grid-3" style="margin-bottom:10px;">
+            <div class="field">
+              <label for="foodCaloriesInput">
+                <span>Calories (kcal)</span>
+                <span style="color:#059669; font-size:0.68rem;">Editable</span>
+              </label>
+              <input type="number" id="foodCaloriesInput" class="input" min="0" max="10000" placeholder="e.g., 420" required />
+            </div>
+            <div class="field">
+              <label for="foodServingsInput">Servings</label>
+              <input type="number" id="foodServingsInput" class="input" min="0.25" max="20" step="0.25" value="1" />
+            </div>
+            <div class="field">
+              <label for="foodCategoryInput">Meal Category</label>
+              <select id="foodCategoryInput" class="select">
+                <option value="Breakfast">Breakfast</option>
+                <option value="Lunch" selected>Lunch</option>
+                <option value="Dinner">Dinner</option>
+                <option value="Snacks & Chai">Snacks &amp; Chai</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-3" style="margin-bottom:12px;">
+            <div class="field">
+              <label for="foodProteinInput">Protein (g)</label>
+              <input type="number" id="foodProteinInput" class="input" min="0" max="500" step="0.5" placeholder="Optional" />
+            </div>
+            <div class="field">
+              <label for="foodCarbsInput">Carbs (g)</label>
+              <input type="number" id="foodCarbsInput" class="input" min="0" max="500" step="0.5" placeholder="Optional" />
+            </div>
+            <div class="field">
+              <label for="foodFatsInput">Fats (g)</label>
+              <input type="number" id="foodFatsInput" class="input" min="0" max="500" step="0.5" placeholder="Optional" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            + Add Food to Log
+          </button>
+        </form>
+
+        <div style="margin-top:12px;">
+          <div style="font-size:0.74rem; font-weight:700; color:var(--text-subtle);">Quick Desi Presets (Click to fill):</div>
+          <div class="preset-chips" id="presetChips"></div>
+        </div>
+
+        <!-- Activity / Burn Logger -->
+        <div class="activity-box">
+          <div class="card-header" style="margin-bottom:10px;">
+            <div class="card-title" style="font-size:0.95rem;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              <span>Log Workout / Calories Burned</span>
+            </div>
+          </div>
+          <form id="activityForm" class="form-grid-3" style="align-items:end;">
+            <div class="field">
+              <label for="actNameInput">Activity</label>
+              <input type="text" id="actNameInput" class="input" placeholder="Brisk Walk 45m" required />
+            </div>
+            <div class="field">
+              <label for="actCaloriesInput">Burned (kcal)</label>
+              <input type="number" id="actCaloriesInput" class="input" min="1" max="5000" placeholder="220" required />
+            </div>
+            <button type="submit" class="btn btn-amber">+ Log Burn</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Daily Log Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <span>Daily Log (<span id="logDateLabel">Today</span>)</span>
+          </div>
+          <span class="badge badge-emerald" id="logCountBadge">0 entries</span>
+        </div>
+
+        <div class="log-controls">
+          <input type="search" id="logSearchInput" class="input" style="flex:1; min-width:160px;" placeholder="Filter logged items..." />
+          <select id="logCategoryFilter" class="select" style="width:auto; min-width:140px;">
+            <option value="ALL">All Categories</option>
+            <option value="Breakfast">Breakfast</option>
+            <option value="Lunch">Lunch</option>
+            <option value="Dinner">Dinner</option>
+            <option value="Snacks & Chai">Snacks &amp; Chai</option>
+            <option value="Activity">Workouts / Burned</option>
+          </select>
+        </div>
+
+        <div class="log-list" id="logList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Edit Entry Modal -->
+  <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal">
+      <div class="card-header">
+        <h3 class="card-title" id="editModalTitle">Edit Log Entry</h3>
+        <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Close">✕</button>
+      </div>
+      <form id="editEntryForm">
+        <input type="hidden" id="editEntryId" />
+        <div class="field" style="margin-bottom:10px;">
+          <label for="editNameInput">Name</label>
+          <input type="text" id="editNameInput" class="input" required />
+        </div>
+        <div class="form-grid-2" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="editCaloriesInput">Total Calories (kcal)</label>
+            <input type="number" id="editCaloriesInput" class="input" min="0" max="10000" required />
+          </div>
+          <div class="field" id="editCategoryGroup">
+            <label for="editCategoryInput">Category</label>
+            <select id="editCategoryInput" class="select">
+              <option value="Breakfast">Breakfast</option>
+              <option value="Lunch">Lunch</option>
+              <option value="Dinner">Dinner</option>
+              <option value="Snacks & Chai">Snacks &amp; Chai</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-3" id="editMacrosGroup" style="margin-bottom:14px;">
+          <div class="field">
+            <label for="editProteinInput">Protein (g)</label>
+            <input type="number" id="editProteinInput" class="input" min="0" step="0.5" />
+          </div>
+          <div class="field">
+            <label for="editCarbsInput">Carbs (g)</label>
+            <input type="number" id="editCarbsInput" class="input" min="0" step="0.5" />
+          </div>
+          <div class="field">
+            <label for="editFatsInput">Fats (g)</label>
+            <input type="number" id="editFatsInput" class="input" min="0" step="0.5" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" id="cancelEditBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="width:auto;">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ---------------------------------------------------------
+         140+ Desi Food Nutrition Database (Per Standard Serving)
+      --------------------------------------------------------- */
+      const DESI_FOODS = [
+        // Rice & Biryani
+        { name: "Chicken Biryani (1 plate / 350g)", kcal: 540, p: 26, c: 62, f: 20, cat: "Lunch" },
+        { name: "Mutton Biryani (1 plate / 350g)", kcal: 620, p: 28, c: 60, f: 29, cat: "Lunch" },
+        { name: "Beef Biryani (1 plate / 350g)", kcal: 600, p: 27, c: 60, f: 27, cat: "Lunch" },
+        { name: "Hyderabadi Dum Biryani (1 plate)", kcal: 575, p: 27, c: 64, f: 23, cat: "Lunch" },
+        { name: "Veg Biryani / Tehri (1 plate)", kcal: 390, p: 9, c: 62, f: 11, cat: "Lunch" },
+        { name: "Egg Biryani (1 plate, 2 eggs)", kcal: 490, p: 20, c: 60, f: 18, cat: "Lunch" },
+        { name: "Chicken Pulao / Yakhni Pulao (1 plate)", kcal: 460, p: 22, c: 56, f: 15, cat: "Lunch" },
+        { name: "Mutton Pulao (1 plate)", kcal: 520, p: 24, c: 55, f: 22, cat: "Lunch" },
+        { name: "Matar Pulao (1 bowl / 250g)", kcal: 340, p: 8, c: 54, f: 10, cat: "Lunch" },
+        { name: "Jeera Rice (1 bowl / 200g)", kcal: 270, p: 5, c: 46, f: 7, cat: "Lunch" },
+        { name: "Steamed Basmati Rice (1 bowl / 200g)", kcal: 240, p: 4.5, c: 52, f: 0.8, cat: "Lunch" },
+        { name: "Khichdi (Moong Dal & Rice, 1 bowl)", kcal: 290, p: 11, c: 48, f: 6, cat: "Dinner" },
+        { name: "Curd Rice / Dahi Chawal (1 bowl)", kcal: 265, p: 8, c: 42, f: 7, cat: "Lunch" },
+        { name: "Lemon Rice (1 bowl)", kcal: 310, p: 6, c: 50, f: 9, cat: "Lunch" },
+
+        // Rotis, Naans & Parathas
+        { name: "Chapati / Phulka (1 medium, no ghee)", kcal: 85, p: 3, c: 17, f: 0.6, cat: "Dinner" },
+        { name: "Chapati with Ghee (1 medium)", kcal: 125, p: 3, c: 17, f: 5, cat: "Dinner" },
+        { name: "Tandoori Roti (1 whole wheat)", kcal: 115, p: 3.8, c: 22, f: 1, cat: "Dinner" },
+        { name: "Butter Tandoori Roti (1 piece)", kcal: 155, p: 3.8, c: 22, f: 5.5, cat: "Dinner" },
+        { name: "Roomali Roti (1 large)", kcal: 140, p: 4, c: 26, f: 2, cat: "Dinner" },
+        { name: "Makki di Roti (1 piece)", kcal: 165, p: 3.5, c: 29, f: 4, cat: "Lunch" },
+        { name: "Bajra Roti (1 piece)", kcal: 130, p: 4, c: 24, f: 2, cat: "Dinner" },
+        { name: "Plain Naan (1 restaurant piece)", kcal: 260, p: 7.5, c: 46, f: 5, cat: "Dinner" },
+        { name: "Butter Naan (1 piece)", kcal: 315, p: 7.5, c: 46, f: 11, cat: "Dinner" },
+        { name: "Garlic Naan (1 piece)", kcal: 330, p: 8, c: 48, f: 12, cat: "Dinner" },
+        { name: "Roghni Naan (1 piece)", kcal: 360, p: 8.5, c: 48, f: 14, cat: "Breakfast" },
+        { name: "Plain Tawa Paratha (1 piece)", kcal: 210, p: 4.5, c: 28, f: 9, cat: "Breakfast" },
+        { name: "Lachha Paratha (1 layered)", kcal: 285, p: 5.5, c: 36, f: 13, cat: "Breakfast" },
+        { name: "Aloo Paratha (1 stuffed)", kcal: 290, p: 6, c: 41, f: 11, cat: "Breakfast" },
+        { name: "Gobhi Paratha (1 stuffed)", kcal: 265, p: 6.5, c: 36, f: 10, cat: "Breakfast" },
+        { name: "Paneer Paratha (1 stuffed)", kcal: 340, p: 13, c: 35, f: 16, cat: "Breakfast" },
+        { name: "Keema Paratha (1 stuffed)", kcal: 390, p: 18, c: 36, f: 19, cat: "Breakfast" },
+        { name: "Anda Paratha (1 egg paratha)", kcal: 330, p: 12, c: 32, f: 17, cat: "Breakfast" },
+        { name: "Puri (1 deep-fried medium)", kcal: 140, p: 2.5, c: 16, f: 7.5, cat: "Breakfast" },
+        { name: "Bhatura (1 large fried)", kcal: 280, p: 6, c: 36, f: 12, cat: "Breakfast" },
+
+        // Curries, Karahi, Nihari & Meat Dishes
+        { name: "Chicken Karahi (1 bowl / 250g)", kcal: 430, p: 32, c: 9, f: 29, cat: "Dinner" },
+        { name: "Mutton Karahi (1 bowl / 250g)", kcal: 510, p: 30, c: 9, f: 39, cat: "Dinner" },
+        { name: "Butter Chicken / Murgh Makhani (1 bowl)", kcal: 490, p: 28, c: 14, f: 35, cat: "Dinner" },
+        { name: "Chicken Tikka Masala (1 bowl)", kcal: 440, p: 30, c: 15, f: 28, cat: "Dinner" },
+        { name: "Chicken Korma (1 bowl)", kcal: 460, p: 27, c: 11, f: 34, cat: "Dinner" },
+        { name: "Mutton Korma (1 bowl)", kcal: 530, p: 28, c: 11, f: 41, cat: "Dinner" },
+        { name: "Beef Nihari (1 bowl / 300g)", kcal: 540, p: 34, c: 16, f: 38, cat: "Breakfast" },
+        { name: "Chicken Nihari (1 bowl / 300g)", kcal: 410, p: 32, c: 15, f: 24, cat: "Breakfast" },
+        { name: "Beef / Mutton Haleem (1 bowl / 300g)", kcal: 450, p: 26, c: 38, f: 21, cat: "Lunch" },
+        { name: "Chicken Haleem (1 bowl / 300g)", kcal: 380, p: 25, c: 37, f: 14, cat: "Lunch" },
+        { name: "Mutton Paya (1 bowl)", kcal: 420, p: 28, c: 8, f: 31, cat: "Breakfast" },
+        { name: "Keema Matar (1 bowl / 220g)", kcal: 390, p: 25, c: 14, f: 26, cat: "Dinner" },
+        { name: "Chicken Handi (Boneless, 1 bowl)", kcal: 450, p: 30, c: 10, f: 32, cat: "Dinner" },
+        { name: "Chicken Jalfrezi (1 bowl)", kcal: 330, p: 27, c: 14, f: 18, cat: "Dinner" },
+        { name: "Chicken Curry Homestyle (1 bowl)", kcal: 310, p: 26, c: 9, f: 19, cat: "Lunch" },
+        { name: "Egg Curry (2 eggs in gravy)", kcal: 300, p: 15, c: 10, f: 22, cat: "Lunch" },
+        { name: "Fish Curry / Masala (1 bowl)", kcal: 320, p: 28, c: 9, f: 19, cat: "Lunch" },
+        { name: "Rogan Josh (Mutton, 1 bowl)", kcal: 470, p: 29, c: 10, f: 35, cat: "Dinner" },
+
+        // Tandoori, Kebabs & Grills
+        { name: "Chicken Tikka (Breast/Leg quarter)", kcal: 260, p: 34, c: 4, f: 11, cat: "Dinner" },
+        { name: "Chicken Malai Boti (6 pieces)", kcal: 340, p: 28, c: 5, f: 23, cat: "Dinner" },
+        { name: "Tandoori Chicken (Half bird / 2 pcs)", kcal: 350, p: 42, c: 6, f: 17, cat: "Dinner" },
+        { name: "Seekh Kebab (Beef/Mutton, 2 skewers)", kcal: 320, p: 24, c: 6, f: 22, cat: "Dinner" },
+        { name: "Chicken Seekh Kebab (2 skewers)", kcal: 250, p: 26, c: 6, f: 13, cat: "Dinner" },
+        { name: "Shami Kebab (2 patties)", kcal: 270, p: 16, c: 18, f: 15, cat: "Snacks & Chai" },
+        { name: "Chapli Kebab (1 large patty)", kcal: 360, p: 22, c: 12, f: 25, cat: "Dinner" },
+        { name: "Reshmi Kebab (4 pieces)", kcal: 280, p: 25, c: 5, f: 17, cat: "Dinner" },
+        { name: "Paneer Tikka (6 cubes)", kcal: 310, p: 16, c: 10, f: 23, cat: "Snacks & Chai" },
+        { name: "Lahori Fried Fish (200g)", kcal: 380, p: 32, c: 14, f: 22, cat: "Dinner" },
+
+        // Dals, Legumes & Vegetarian Curries
+        { name: "Dal Tadka / Yellow Dal (1 bowl / 220g)", kcal: 220, p: 11, c: 28, f: 7, cat: "Lunch" },
+        { name: "Dal Makhani (1 bowl / 220g)", kcal: 360, p: 13, c: 32, f: 20, cat: "Dinner" },
+        { name: "Chana Masala / Cholay (1 bowl)", kcal: 280, p: 12, c: 38, f: 9, cat: "Lunch" },
+        { name: "Lahori Chanay (1 bowl)", kcal: 330, p: 13, c: 38, f: 14, cat: "Breakfast" },
+        { name: "Rajma Masala (1 bowl)", kcal: 275, p: 12, c: 39, f: 8, cat: "Lunch" },
+        { name: "Dal Chawal Combo (1 plate)", kcal: 440, p: 15, c: 76, f: 8, cat: "Lunch" },
+        { name: "Rajma Chawal Combo (1 plate)", kcal: 490, p: 16, c: 84, f: 9, cat: "Lunch" },
+        { name: "Kadhi Pakora (1 bowl)", kcal: 295, p: 9, c: 26, f: 17, cat: "Lunch" },
+        { name: "Palak Paneer (1 bowl / 220g)", kcal: 330, p: 16, c: 12, f: 24, cat: "Dinner" },
+        { name: "Paneer Butter Masala (1 bowl)", kcal: 430, p: 16, c: 18, f: 33, cat: "Dinner" },
+        { name: "Matar Paneer (1 bowl)", kcal: 350, p: 15, c: 18, f: 24, cat: "Dinner" },
+        { name: "Shahi Paneer (1 bowl)", kcal: 420, p: 15, c: 19, f: 32, cat: "Dinner" },
+        { name: "Aloo Gobhi (1 bowl)", kcal: 210, p: 4.5, c: 26, f: 10, cat: "Lunch" },
+        { name: "Aloo Matar (1 bowl)", kcal: 230, p: 5.5, c: 30, f: 10, cat: "Lunch" },
+        { name: "Bhindi Masala / Okra (1 bowl)", kcal: 195, p: 4, c: 18, f: 12, cat: "Lunch" },
+        { name: "Baingan Bharta (1 bowl)", kcal: 185, p: 3.5, c: 17, f: 11, cat: "Dinner" },
+        { name: "Mixed Sabzi (1 bowl)", kcal: 205, p: 5, c: 22, f: 11, cat: "Lunch" },
+        { name: "Sarson ka Saag (1 bowl with butter)", kcal: 260, p: 7, c: 16, f: 19, cat: "Lunch" },
+
+        // South Indian Favorites
+        { name: "Plain Dosa (1 medium)", kcal: 165, p: 4, c: 29, f: 3.5, cat: "Breakfast" },
+        { name: "Masala Dosa (1 with potato filling)", kcal: 340, p: 7, c: 52, f: 11, cat: "Breakfast" },
+        { name: "Idli (2 steamed pieces)", kcal: 130, p: 4, c: 26, f: 0.6, cat: "Breakfast" },
+        { name: "Medu Vada (2 pieces)", kcal: 270, p: 7, c: 28, f: 14, cat: "Breakfast" },
+        { name: "Sambar (1 bowl / 200ml)", kcal: 120, p: 5, c: 18, f: 3, cat: "Breakfast" },
+        { name: "Coconut Chutney (2 tbsp)", kcal: 85, p: 1.5, c: 4, f: 7, cat: "Breakfast" },
+        { name: "Upma (1 bowl)", kcal: 240, p: 6, c: 38, f: 7, cat: "Breakfast" },
+        { name: "Poha (1 bowl)", kcal: 230, p: 5, c: 40, f: 6, cat: "Breakfast" },
+        { name: "Uttapam (1 vegetable)", kcal: 250, p: 6.5, c: 41, f: 6.5, cat: "Breakfast" },
+
+        // Desi Breakfasts & Eggs
+        { name: "Halwa Puri Nashta (2 puris, halwa, chana)", kcal: 780, p: 15, c: 96, f: 37, cat: "Breakfast" },
+        { name: "Chole Bhature (2 bhaturas + chole)", kcal: 760, p: 20, c: 95, f: 33, cat: "Breakfast" },
+        { name: "Desi Masala Omelette (2 eggs)", kcal: 210, p: 13, c: 4, f: 16, cat: "Breakfast" },
+        { name: "Half Fry / Fried Egg (1 egg)", kcal: 110, p: 6.5, c: 0.6, f: 9, cat: "Breakfast" },
+        { name: "Boiled Egg (1 large)", kcal: 78, p: 6.3, c: 0.6, f: 5.3, cat: "Breakfast" },
+        { name: "Anday ka Khagina (2 eggs)", kcal: 240, p: 13, c: 6, f: 18, cat: "Breakfast" },
+        { name: "Besan Chilla (2 savory pancakes)", kcal: 240, p: 11, c: 30, f: 8, cat: "Breakfast" },
+        { name: "Dalia / Broken Wheat Porridge (1 bowl)", kcal: 210, p: 7, c: 38, f: 3.5, cat: "Breakfast" },
+
+        // Street Food, Chaats & Snacks
+        { name: "Aloo Samosa (1 large piece)", kcal: 260, p: 4.5, c: 32, f: 13, cat: "Snacks & Chai" },
+        { name: "Chicken / Keema Samosa (1 piece)", kcal: 230, p: 9, c: 23, f: 11, cat: "Snacks & Chai" },
+        { name: "Samosa Chaat (1 plate)", kcal: 420, p: 10, c: 54, f: 18, cat: "Snacks & Chai" },
+        { name: "Mixed Pakora / Bhajia (6 pieces)", kcal: 290, p: 6, c: 28, f: 17, cat: "Snacks & Chai" },
+        { name: "Paneer Pakora (4 pieces)", kcal: 340, p: 12, c: 22, f: 23, cat: "Snacks & Chai" },
+        { name: "Pani Puri / Gol Gappay (6 pieces)", kcal: 210, p: 4, c: 34, f: 6, cat: "Snacks & Chai" },
+        { name: "Dahi Bhalla / Dahi Baray (1 plate)", kcal: 290, p: 10, c: 36, f: 11, cat: "Snacks & Chai" },
+        { name: "Aloo Chana Chaat (1 bowl)", kcal: 240, p: 8, c: 41, f: 5, cat: "Snacks & Chai" },
+        { name: "Papdi Chaat (1 plate)", kcal: 340, p: 8, c: 44, f: 14, cat: "Snacks & Chai" },
+        { name: "Aloo Tikki (2 patties)", kcal: 260, p: 4.5, c: 36, f: 11, cat: "Snacks & Chai" },
+        { name: "Vada Pav (1 piece)", kcal: 300, p: 6, c: 42, f: 12, cat: "Snacks & Chai" },
+        { name: "Pav Bhaji (2 pavs + bhaji)", kcal: 540, p: 12, c: 72, f: 22, cat: "Dinner" },
+        { name: "Anday Wala Burger / Bun Kebab (1)", kcal: 430, p: 17, c: 44, f: 20, cat: "Snacks & Chai" },
+        { name: "Chicken Shawarma Roll (Desi style)", kcal: 460, p: 24, c: 42, f: 21, cat: "Dinner" },
+        { name: "Chicken Kathi / Paratha Roll (1)", kcal: 490, p: 25, c: 44, f: 23, cat: "Dinner" },
+        { name: "Dhokla (3 steamed pieces)", kcal: 180, p: 7, c: 28, f: 4.5, cat: "Snacks & Chai" },
+        { name: "Kachori (1 piece)", kcal: 280, p: 5, c: 31, f: 15, cat: "Snacks & Chai" },
+        { name: "Roasted Chana / Bhuna Chana (1 cup / 50g)", kcal: 180, p: 10, c: 29, f: 2.5, cat: "Snacks & Chai" },
+        { name: "Roasted Makhana / Fox Nuts (1 bowl / 30g)", kcal: 110, p: 3, c: 22, f: 0.5, cat: "Snacks & Chai" },
+
+        // Chai, Lassi & Desi Drinks
+        { name: "Doodh Patti Chai (1 cup with sugar)", kcal: 145, p: 4, c: 18, f: 6, cat: "Snacks & Chai" },
+        { name: "Masala Chai (1 cup with milk & sugar)", kcal: 110, p: 3, c: 15, f: 4, cat: "Snacks & Chai" },
+        { name: "Chai without Sugar (1 cup)", kcal: 65, p: 3, c: 5, f: 3.5, cat: "Snacks & Chai" },
+        { name: "Karak Chai (1 cup)", kcal: 155, p: 4.5, c: 19, f: 6.5, cat: "Snacks & Chai" },
+        { name: "Kashmiri Pink Chai (1 cup)", kcal: 140, p: 4, c: 17, f: 6, cat: "Snacks & Chai" },
+        { name: "Sweet Lassi (1 tall glass / 300ml)", kcal: 270, p: 8, c: 38, f: 9, cat: "Snacks & Chai" },
+        { name: "Salted Namkeen Lassi / Chaas (300ml)", kcal: 130, p: 7, c: 10, f: 6.5, cat: "Lunch" },
+        { name: "Mango Lassi (1 glass / 300ml)", kcal: 310, p: 7, c: 50, f: 8, cat: "Snacks & Chai" },
+        { name: "Rooh Afza Sharbat (1 glass)", kcal: 135, p: 0, c: 34, f: 0, cat: "Snacks & Chai" },
+        { name: "Nimbu Pani / Shikanji (1 glass)", kcal: 75, p: 0.2, c: 19, f: 0, cat: "Snacks & Chai" },
+        { name: "Sugarcane Juice / Ganne ka Ras (250ml)", kcal: 180, p: 0.5, c: 44, f: 0, cat: "Snacks & Chai" },
+
+        // Mithai & Desi Desserts
+        { name: "Gulab Jamun (1 piece)", kcal: 175, p: 2, c: 26, f: 7, cat: "Snacks & Chai" },
+        { name: "Rasgulla (1 piece)", kcal: 125, p: 2.5, c: 25, f: 1.5, cat: "Snacks & Chai" },
+        { name: "Rasmalai (1 piece with milk)", kcal: 190, p: 5, c: 24, f: 8, cat: "Snacks & Chai" },
+        { name: "Jalebi (2 medium coils / 60g)", kcal: 240, p: 2, c: 42, f: 7, cat: "Snacks & Chai" },
+        { name: "Kheer / Rice Pudding (1 small bowl)", kcal: 260, p: 6, c: 38, f: 9, cat: "Dinner" },
+        { name: "Gajar ka Halwa (1 small bowl / 120g)", kcal: 320, p: 5, c: 38, f: 16, cat: "Dinner" },
+        { name: "Suji Halwa (1 small bowl / 120g)", kcal: 340, p: 4, c: 44, f: 16, cat: "Breakfast" },
+        { name: "Besan Ladoo (1 piece / 45g)", kcal: 210, p: 4, c: 24, f: 11, cat: "Snacks & Chai" },
+        { name: "Motichoor Ladoo (1 piece / 45g)", kcal: 195, p: 2.5, c: 28, f: 8, cat: "Snacks & Chai" },
+        { name: "Kaju Katli (2 diamonds / 40g)", kcal: 180, p: 3.5, c: 22, f: 9, cat: "Snacks & Chai" },
+        { name: "Barfi / Khoya Barfi (1 piece / 45g)", kcal: 190, p: 4, c: 23, f: 9, cat: "Snacks & Chai" },
+        { name: "Kulfi (1 stick / 80g)", kcal: 210, p: 4.5, c: 24, f: 10, cat: "Snacks & Chai" },
+        { name: "Raita (Boondi or Cucumber, 1 small bowl)", kcal: 95, p: 4, c: 9, f: 4.5, cat: "Lunch" }
+      ];
+
+      const QUICK_PRESETS = [
+        "Chicken Biryani (1 plate / 350g)",
+        "Chapati / Phulka (1 medium, no ghee)",
+        "Dal Tadka / Yellow Dal (1 bowl / 220g)",
+        "Chicken Karahi (1 bowl / 250g)",
+        "Aloo Paratha (1 stuffed)",
+        "Doodh Patti Chai (1 cup with sugar)",
+        "Aloo Samosa (1 large piece)",
+        "Boiled Egg (1 large)"
+      ];
+
+      /* ---------------------------------------------------------
+         Storage Keys & State Initialization (v2 + v1 migration)
+      --------------------------------------------------------- */
+      const KEYS = {
+        ENTRIES: "halka_boss_entries_v2",
+        PROFILE: "halka_boss_profile_v2",
+        PLAN: "halka_boss_plan_v2",
+        GOAL: "halka_boss_goal_v2",
+        COACH_VISIBLE: "halka_boss_coach_visible_v2"
+      };
+
+      function getTodayISO() {
+        const d = new Date();
+        const off = d.getTimezoneOffset();
+        const local = new Date(d.getTime() - off * 60000);
+        return local.toISOString().slice(0, 10);
+      }
+
+      function safeReadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeWriteJSON(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {
+          /* ignore quota errors */
+        }
+      }
+
+      // Migrate v1 data if present and v2 empty
+      (function migrateV1() {
+        if (!localStorage.getItem(KEYS.ENTRIES)) {
+          const v1Logs = safeReadJSON("halka_boss_logs_v1", null) || safeReadJSON("halka_boss_entries_v1", null);
+          if (v1Logs && typeof v1Logs === "object") {
+            safeWriteJSON(KEYS.ENTRIES, v1Logs);
+          }
+        }
+        if (!localStorage.getItem(KEYS.PROFILE)) {
+          const v1Prof = safeReadJSON("halka_boss_profile_v1", null);
+          if (v1Prof && typeof v1Prof === "object") {
+            safeWriteJSON(KEYS.PROFILE, v1Prof);
+          }
+        }
+      })();
+
+      let selectedDate = getTodayISO();
+      let entriesByDate = safeReadJSON(KEYS.ENTRIES, {});
+      let profile = Object.assign({
+        unit: "metric",
+        sex: "male",
+        age: 30,
+        weightKg: 75,
+        heightCm: 175,
+        activity: 1.375,
+        bmr: 1680,
+        tdee: 2310
+      }, safeReadJSON(KEYS.PROFILE, {}));
+
+      let weightPlan = Object.assign({
+        currentKg: profile.weightKg || 75,
+        targetKg: 70,
+        weeks: 10
+      }, safeReadJSON(KEYS.PLAN, {}));
+
+      let dailyGoal = Number(localStorage.getItem(KEYS.GOAL)) || 1810;
+      let coachVisible = localStorage.getItem(KEYS.COACH_VISIBLE) !== "false";
+      let activeSuggestIdx = -1;
+      let currentSuggestions = [];
+
+      /* ---------------------------------------------------------
+         DOM References
+      --------------------------------------------------------- */
+      const $ = (id) => document.getElementById(id);
+
+      const datePicker = $("datePicker");
+      const toastEl = $("toast");
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+
+      /* ---------------------------------------------------------
+         Calculations: BMR, TDEE, Weight Plan & Coach Flash Analysis
+      --------------------------------------------------------- */
+      function computeMifflinBMR({ sex, age, weightKg, heightCm }) {
+        const base = 10 * weightKg + 6.25 * heightCm - 5 * age;
+        return Math.round(sex === "female" ? base - 161 : base + 5);
+      }
+
+      function computePlanMetrics() {
+        const tdee = profile.tdee || Math.round((profile.bmr || 1680) * (profile.activity || 1.375));
+        const curr = Number(weightPlan.currentKg) || profile.weightKg || 75;
+        const targ = Number(weightPlan.targetKg) || curr;
+        const weeks = Math.max(1, Number(weightPlan.weeks) || 10);
+        const days = weeks * 7;
+        const diffKg = targ - curr; // negative = weight loss, positive = gain
+        const totalKcalDelta = diffKg * 7700;
+        const dailyDelta = Math.round(totalKcalDelta / days); // negative = deficit
+        const minSafe = profile.sex === "female" ? 1200 : 1400;
+        const recommendedGoal = Math.max(minSafe, Math.min(4500, tdee + dailyDelta));
+
+        return {
+          tdee,
+          curr,
+          targ,
+          weeks,
+          days,
+          diffKg,
+          dailyDelta,
+          recommendedGoal
+        };
+      }
+
+      function getDaySummary(dateStr) {
+        const list = entriesByDate[dateStr] || [];
+        let consumed = 0;
+        let burned = 0;
+        let protein = 0;
+        let carbs = 0;
+        let fats = 0;
+
+        list.forEach((item) => {
+          if (item.type === "activity") {
+            burned += Number(item.calories) || 0;
+          } else {
+            consumed += Number(item.calories) || 0;
+            protein += Number(item.protein) || 0;
+            carbs += Number(item.carbs) || 0;
+            fats += Number(item.fats) || 0;
+          }
+        });
+
+        return {
+          list,
+          consumed: Math.round(consumed),
+          burned: Math.round(burned),
+          net: Math.round(consumed - burned),
+          protein: Math.round(protein * 10) / 10,
+          carbs: Math.round(carbs * 10) / 10,
+          fats: Math.round(fats * 10) / 10
+        };
+      }
+
+      function updateCoachAnalysis() {
+        const plan = computePlanMetrics();
+        const day = getDaySummary(selectedDate);
+        const targetDeficit = -plan.dailyDelta; // positive if losing weight
+        const actualDeficitToday = plan.tdee - day.net;
+        const remainingBurnToday = Math.max(0, day.consumed - dailyGoal);
+
+        // Update Planner KPIs
+        $("planTodayGoal").textContent = `${plan.recommendedGoal.toLocaleString()} kcal`;
+        $("planRemainingBurn").textContent = `${remainingBurnToday.toLocaleString()} kcal`;
+
+        const absDiff = Math.abs(plan.diffKg).toFixed(1);
+        if (Math.abs(plan.diffKg) < 0.05) {
+          $("planModeBadge").textContent = "Maintain";
+          $("planModeBadge").className = "badge badge-emerald";
+          $("planFormulaNote").textContent = `Maintenance mode at ${plan.curr.toFixed(1)} kg (~${plan.tdee.toLocaleString()} kcal/day TDEE).`;
+        } else if (plan.diffKg < 0) {
+          $("planModeBadge").textContent = "Weight Loss";
+          $("planModeBadge").className = "badge badge-blue";
+          $("planFormulaNote").textContent = `Goal: lose ${absDiff} kg in ${plan.weeks} wk${plan.weeks > 1 ? "s" : ""} (~${Math.abs(plan.dailyDelta).toLocaleString()} kcal/day deficit).`;
+        } else {
+          $("planModeBadge").textContent = "Lean Gain";
+          $("planModeBadge").className = "badge badge-amber";
+          $("planFormulaNote").textContent = `Goal: gain ${absDiff} kg in ${plan.weeks} wk${plan.weeks > 1 ? "s" : ""} (+${Math.abs(plan.dailyDelta).toLocaleString()} kcal/day surplus).`;
+        }
+
+        // Pillar 1: Daily Requirement
+        $("pillarReqVal").textContent = `${dailyGoal.toLocaleString()} kcal intake limit`;
+        $("pillarReqSub").textContent =
+          plan.diffKg < 0
+            ? `Requires ~${Math.abs(plan.dailyDelta).toLocaleString()} kcal/day deficit below your ${plan.tdee.toLocaleString()} kcal TDEE.`
+            : plan.diffKg > 0
+            ? `Requires +${Math.abs(plan.dailyDelta).toLocaleString()} kcal/day surplus above your ${plan.tdee.toLocaleString()} kcal TDEE.`
+            : `Matches your ${plan.tdee.toLocaleString()} kcal maintenance TDEE.`;
+
+        // Pillar 2: Today's Performance
+        const leftToEat = dailyGoal - day.net;
+        if (day.consumed === 0 && day.burned === 0) {
+          $("pillarPerfVal").textContent = "No meals logged yet";
+          $("pillarPerfSub").textContent = `You have your full ${dailyGoal.toLocaleString()} kcal budget available for ${selectedDate}.`;
+        } else if (leftToEat >= 0) {
+          $("pillarPerfVal").textContent = `${leftToEat.toLocaleString()} kcal remaining`;
+          $("pillarPerfSub").textContent = `Ate ${day.consumed.toLocaleString()} kcal & burned ${day.burned.toLocaleString()} kcal (Net: ${day.net.toLocaleString()} kcal).`;
+        } else {
+          $("pillarPerfVal").textContent = `${Math.abs(leftToEat).toLocaleString()} kcal over goal`;
+          $("pillarPerfSub").textContent = `Burn ~${remainingBurnToday.toLocaleString()} kcal via a brisk walk/workout to stay on target today.`;
+        }
+
+        // Gather logged days pace for timeline projection
+        const loggedDates = Object.keys(entriesByDate).filter((d) => {
+          const s = getDaySummary(d);
+          return s.consumed > 0 || s.burned > 0;
+        });
+
+        let avgNet = day.net;
+        if (loggedDates.length > 0) {
+          const sumNet = loggedDates.reduce((acc, d) => acc + getDaySummary(d).net, 0);
+          avgNet = Math.round(sumNet / loggedDates.length);
+        }
+
+        const coachCard = $("coachCard");
+        const statusBadge = $("coachStatusBadge");
+        coachCard.classList.remove("status-warn", "status-alert");
+
+        if (Math.abs(plan.diffKg) < 0.05) {
+          $("pillarTimeVal").textContent = "Maintenance Steady";
+          $("pillarTimeSub").textContent = `Avg net intake is ${avgNet.toLocaleString()} kcal/day vs ${plan.tdee.toLocaleString()} kcal TDEE.`;
+          statusBadge.textContent = "Balanced";
+          statusBadge.className = "badge badge-emerald";
+          $("coachSummaryText").textContent =
+            `With a BMR of ${profile.bmr.toLocaleString()} kcal and TDEE of ${plan.tdee.toLocaleString()} kcal, your daily goal is ${dailyGoal.toLocaleString()} kcal. ` +
+            (day.consumed === 0
+              ? `Start logging your meals to track today's energy balance.`
+              : leftToEat >= 0
+              ? `You are performing well today with ${leftToEat.toLocaleString()} kcal remaining in your budget.`
+              : `You are ${Math.abs(leftToEat).toLocaleString()} kcal above today's goal—burning ${remainingBurnToday.toLocaleString()} kcal will bring you back on balance.`);
+          return;
+        }
+
+        const totalRequiredKcalChange = Math.abs(plan.diffKg) * 7700;
+        const avgDailyProgressKcal = plan.diffKg < 0 ? (plan.tdee - avgNet) : (avgNet - plan.tdee);
+
+        if (loggedDates.length === 0) {
+          $("pillarTimeVal").textContent = `${plan.weeks} weeks (${plan.days} days)`;
+          $("pillarTimeSub").textContent = `Log today's meals to forecast whether you will finish sooner or later.`;
+          statusBadge.textContent = "Ready to Track";
+          statusBadge.className = "badge badge-blue";
+          $("coachSummaryText").textContent =
+            `To move from ${plan.curr.toFixed(1)} kg to ${plan.targ.toFixed(1)} kg in ${plan.weeks} weeks (${plan.days} days), you need a daily target of ${dailyGoal.toLocaleString()} kcal. Log your first meal or workout today to see your live pace forecast!`;
+          return;
+        }
+
+        if (avgDailyProgressKcal <= 25) {
+          // Moving in wrong direction or stalled
+          coachCard.classList.add("status-alert");
+          statusBadge.textContent = "Behind Pace";
+          statusBadge.className = "badge badge-red";
+          $("pillarTimeVal").textContent = "Later than target";
+          $("pillarTimeSub").textContent =
+            plan.diffKg < 0
+              ? `Avg net (${avgNet.toLocaleString()} kcal) is too close to or above your ${plan.tdee.toLocaleString()} kcal TDEE.`
+              : `Avg net (${avgNet.toLocaleString()} kcal) is below the surplus needed to gain weight.`;
+
+          $("coachSummaryText").textContent =
+            `You need ${dailyGoal.toLocaleString()} kcal/day (${Math.abs(plan.dailyDelta).toLocaleString()} kcal/day ${plan.diffKg < 0 ? "deficit" : "surplus"}) to reach ${plan.targ.toFixed(1)} kg in ${plan.weeks} weeks. ` +
+            `At your current average net of ${avgNet.toLocaleString()} kcal/day, you will reach your goal LATER than targeted—trim intake or burn ~${Math.max(150, remainingBurnToday).toLocaleString()} kcal today to get back on schedule.`;
+        } else {
+          const projectedDays = Math.round(totalRequiredKcalChange / avgDailyProgressKcal);
+          const dayDiff = plan.days - projectedDays; // positive = sooner, negative = later
+          const projectedWeeks = (projectedDays / 7).toFixed(1);
+
+          if (dayDiff >= 3) {
+            statusBadge.textContent = "Ahead of Schedule";
+            statusBadge.className = "badge badge-emerald";
+            $("pillarTimeVal").textContent = `~${dayDiff} days SOONER (${projectedWeeks} wks)`;
+            $("pillarTimeSub").textContent = `Projected ${projectedDays} days vs ${plan.days} targeted days at ${Math.round(avgDailyProgressKcal).toLocaleString()} kcal/day pace.`;
+            $("coachSummaryText").textContent =
+              `Great momentum! To hit ${plan.targ.toFixed(1)} kg in ${plan.weeks} weeks, you need ${dailyGoal.toLocaleString()} kcal/day. ` +
+              `Based on your ${Math.round(avgDailyProgressKcal).toLocaleString()} kcal/day average pace, you are performing ahead of target and can achieve your goal about ${dayDiff} days SOONER (${projectedWeeks} weeks)!`;
+          } else if (dayDiff <= -3) {
+            const daysLate = Math.abs(dayDiff);
+            coachCard.classList.add("status-warn");
+            statusBadge.textContent = "Slightly Behind";
+            statusBadge.className = "badge badge-amber";
+            $("pillarTimeVal").textContent = `~${daysLate} days LATER (${projectedWeeks} wks)`;
+            $("pillarTimeSub").textContent = `Projected ${projectedDays} days vs ${plan.days} targeted days. Increase daily deficit/activity slightly.`;
+            $("coachSummaryText").textContent =
+              `You need ${dailyGoal.toLocaleString()} kcal/day to reach ${plan.targ.toFixed(1)} kg in ${plan.weeks} weeks. ` +
+              `Your current pace (${Math.round(avgDailyProgressKcal).toLocaleString()} kcal/day) puts you roughly ${daysLate} days LATER than your ${plan.weeks}-week target—` +
+              (remainingBurnToday > 0
+                ? `burning ${remainingBurnToday.toLocaleString()} kcal today will pull you back on track.`
+                : `staying under ${dailyGoal.toLocaleString()} kcal consistently will close the gap.`);
+          } else {
+            statusBadge.textContent = "Right on Target";
+            statusBadge.className = "badge badge-emerald";
+            $("pillarTimeVal").textContent = `On time (~${projectedWeeks} wks)`;
+            $("pillarTimeSub").textContent = `Projected ${projectedDays} days vs ${plan.days} targeted days.`;
+            $("coachSummaryText").textContent =
+              `Spot on! Your ${dailyGoal.toLocaleString()} kcal daily goal is aligned with reaching ${plan.targ.toFixed(1)} kg in ${plan.weeks} weeks. ` +
+              `At your current ${Math.round(avgDailyProgressKcal).toLocaleString()} kcal/day pace, you are performing right on schedule to hit your target on time.`;
+          }
+        }
+      }
+
+      /* ---------------------------------------------------------
+         Render Functions
+      --------------------------------------------------------- */
+      function renderDashboard() {
+        const day = getDaySummary(selectedDate);
+        const remaining = dailyGoal - day.net;
+        const pct = dailyGoal > 0 ? Math.min(1.25, Math.max(0, day.net / dailyGoal)) : 0;
+        const circumference = 2 * Math.PI * 56; // 351.86
+        const offset = circumference * (1 - Math.min(1, pct));
+
+        const ringCircle = $("ringCircle");
+        ringCircle.style.strokeDashoffset = offset.toFixed(2);
+        ringCircle.style.stroke = day.net > dailyGoal ? "#dc2626" : "#059669";
+
+        $("goalHeaderVal").textContent = dailyGoal.toLocaleString();
+        $("statGoal").textContent = dailyGoal.toLocaleString();
+        $("statConsumed").textContent = day.consumed.toLocaleString();
+        $("statBurned").textContent = day.burned.toLocaleString();
+        $("statNet").textContent = day.net.toLocaleString();
+
+        if (remaining >= 0) {
+          $("ringRemainingVal").textContent = remaining.toLocaleString();
+          $("ringRemainingVal").style.color = "#0f172a";
+          $("ringRemainingLabel").textContent = "kcal left";
+        } else {
+          $("ringRemainingVal").textContent = `+${Math.abs(remaining).toLocaleString()}`;
+          $("ringRemainingVal").style.color = "#dc2626";
+          $("ringRemainingLabel").textContent = "kcal over";
+        }
+
+        // Macro targets proportional to dailyGoal (25% P, 45% C, 30% F)
+        const pTarget = Math.max(50, Math.round((dailyGoal * 0.25) / 4));
+        const cTarget = Math.max(80, Math.round((dailyGoal * 0.45) / 4));
+        const fTarget = Math.max(30, Math.round((dailyGoal * 0.30) / 9));
+
+        $("proteinVal").textContent = `${day.protein}g / ${pTarget}g`;
+        $("carbsVal").textContent = `${day.carbs}g / ${cTarget}g`;
+        $("fatsVal").textContent = `${day.fats}g / ${fTarget}g`;
+
+        $("proteinBar").style.width = `${Math.min(100, (day.protein / pTarget) * 100)}%`;
+        $("carbsBar").style.width = `${Math.min(100, (day.carbs / cTarget) * 100)}%`;
+        $("fatsBar").style.width = `${Math.min(100, (day.fats / fTarget) * 100)}%`;
+
+        // BMR card values
+        $("dashBmrVal").textContent = (profile.bmr || 1680).toLocaleString();
+        $("dashTdeeVal").textContent = (profile.tdee || 2310).toLocaleString();
+
+        updateCoachAnalysis();
+        renderLogList();
+      }
+
+      function renderLogList() {
+        const listEl = $("logList");
+        const dayItems = entriesByDate[selectedDate] || [];
+        const q = $("logSearchInput").value.trim().toLowerCase();
+        const cat = $("logCategoryFilter").value;
+
+        $("logDateLabel").textContent = selectedDate === getTodayISO() ? `Today (${selectedDate})` : selectedDate;
+        $("logCountBadge").textContent = `${dayItems.length} ${dayItems.length === 1 ? "entry" : "entries"}`;
+
+        const filtered = dayItems.filter((item) => {
+          const matchesQuery = !q || item.name.toLowerCase().includes(q);
+          const matchesCat =
+            cat === "ALL" ||
+            (cat === "Activity" && item.type === "activity") ||
+            (item.type !== "activity" && item.category === cat);
+          return matchesQuery && matchesCat;
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="empty-state">No food or workout entries match this filter for ${selectedDate}.<br/>Use the Desi Food Auto-Suggest on the left to add a meal!</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered
+          .map((item) => {
+            const isAct = item.type === "activity";
+            const badgeHtml = isAct
+              ? `<span class="badge badge-amber">Workout</span>`
+              : `<span class="badge badge-emerald">${escapeHtml(item.category || "Meal")}</span>`;
+
+            const macroLine = isAct
+              ? `Energy burned • ${item.time || ""}`
+              : `${item.servings ? item.servings + "× serving • " : ""}P: ${item.protein || 0}g • C: ${item.carbs || 0}g • F: ${item.fats || 0}g`;
+
+            return `
+              <div class="log-item ${isAct ? "activity" : ""}">
+                <div class="log-item-main">
+                  <div class="log-item-title">
+                    <span>${escapeHtml(item.name)}</span>
+                    ${badgeHtml}
+                  </div>
+                  <div class="log-item-sub">${macroLine}</div>
+                </div>
+                <div class="log-item-actions">
+                  <span class="kcal-pill ${isAct ? "burn" : "food"}">${isAct ? "-" : "+"}${Number(item.calories).toLocaleString()} kcal</span>
+                  <button type="button" class="icon-btn" data-edit-id="${item.id}" title="Edit entry" aria-label="Edit entry">✎</button>
+                  <button type="button" class="icon-btn del" data-del-id="${item.id}" title="Delete entry" aria-label="Delete entry">🗑</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      /* ---------------------------------------------------------
+         BMR Form & Unit Sync
+      --------------------------------------------------------- */
+      function populateProfileInputs() {
+        $("bmrSex").value = profile.sex || "male";
+        $("bmrAge").value = profile.age || 30;
+        $("bmrActivity").value = String(profile.activity || 1.375);
+
+        const wKg = Number(profile.weightKg) || 75;
+        const hCm = Number(profile.heightCm) || 175;
+        $("bmrWeightKg").value = wKg;
+        $("bmrHeightCm").value = hCm;
+
+        const lbs = Math.round(wKg * 2.20462 * 10) / 10;
+        const totalIn = Math.round(hCm / 2.54);
+        $("bmrWeightLbs").value = lbs;
+        $("bmrHeightFt").value = Math.floor(totalIn / 12);
+        $("bmrHeightIn").value = totalIn % 12;
+
+        setUnitMode(profile.unit || "metric", false);
+
+        // Weight plan inputs
+        $("planCurrentKg").value = weightPlan.currentKg || wKg;
+        $("planTargetKg").value = weightPlan.targetKg || Math.max(40, wKg - 5);
+        $("planWeeks").value = weightPlan.weeks || 10;
+      }
+
+      function setUnitMode(unit, convertFields = true) {
+        profile.unit = unit;
+        if (unit === "imperial") {
+          $("unitImperialBtn").classList.add("active");
+          $("unitMetricBtn").classList.remove("active");
+          $("metricInputs").style.display = "none";
+          $("imperialInputs").style.display = "grid";
+          if (convertFields) {
+            const wKg = parseFloat($("bmrWeightKg").value) || 75;
+            const hCm = parseFloat($("bmrHeightCm").value) || 175;
+            $("bmrWeightLbs").value = Math.round(wKg * 2.20462 * 10) / 10;
+            const totalIn = Math.round(hCm / 2.54);
+            $("bmrHeightFt").value = Math.floor(totalIn / 12);
+            $("bmrHeightIn").value = totalIn % 12;
+          }
+        } else {
+          $("unitMetricBtn").classList.add("active");
+          $("unitImperialBtn").classList.remove("active");
+          $("metricInputs").style.display = "grid";
+          $("imperialInputs").style.display = "none";
+          if (convertFields) {
+            const lbs = parseFloat($("bmrWeightLbs").value) || 165;
+            const ft = parseFloat($("bmrHeightFt").value) || 5;
+            const inch = parseFloat($("bmrHeightIn").value) || 9;
+            $("bmrWeightKg").value = Math.round((lbs / 2.20462) * 10) / 10;
+            $("bmrHeightCm").value = Math.round((ft * 12 + inch) * 2.54 * 10) / 10;
+          }
+        }
+      }
+
+      $("unitMetricBtn").addEventListener("click", () => setUnitMode("metric", true));
+      $("unitImperialBtn").addEventListener("click", () => setUnitMode("imperial", true));
+
+      $("bmrForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const sex = $("bmrSex").value;
+        const age = parseInt($("bmrAge").value, 10);
+        const activity = parseFloat($("bmrActivity").value);
+
+        let weightKg, heightCm;
+        if (profile.unit === "imperial") {
+          const lbs = parseFloat($("bmrWeightLbs").value);
+          const ft = parseFloat($("bmrHeightFt").value) || 0;
+          const inch = parseFloat($("bmrHeightIn").value) || 0;
+          weightKg = lbs / 2.20462;
+          heightCm = (ft * 12 + inch) * 2.54;
+        } else {
+          weightKg = parseFloat($("bmrWeightKg").value);
+          heightCm = parseFloat($("bmrHeightCm").value);
+        }
+
+        if (!age || age < 14 || age > 100 || !weightKg || weightKg < 30 || weightKg > 350 || !heightCm || heightCm < 90 || heightCm > 250) {
+          showToast("Please enter valid Age (14–100), Weight, and Height.");
+          return;
+        }
+
+        const bmr = computeMifflinBMR({ sex, age, weightKg, heightCm });
+        const tdee = Math.round(bmr * activity);
+
+        profile = {
+          unit: profile.unit,
+          sex,
+          age,
+          weightKg: Math.round(weightKg * 10) / 10,
+          heightCm: Math.round(heightCm * 10) / 10,
+          activity,
+          bmr,
+          tdee
+        };
+        safeWriteJSON(KEYS.PROFILE, profile);
+
+        // Sync current weight into weight planner
+        weightPlan.currentKg = profile.weightKg;
+        $("planCurrentKg").value = profile.weightKg;
+        safeWriteJSON(KEYS.PLAN, weightPlan);
+
+        const updatedPlan = computePlanMetrics();
+        dailyGoal = updatedPlan.recommendedGoal;
+        localStorage.setItem(KEYS.GOAL, String(dailyGoal));
+
+        const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        $("bmrUpdatedTag").textContent = `Updated ${nowTime}`;
+
+        renderDashboard();
+        showToast(`BMR saved: ${bmr.toLocaleString()} kcal/day (TDEE: ${tdee.toLocaleString()} kcal)`);
+      });
+
+      /* ---------------------------------------------------------
+         Target Weight & Weeks Form
+      --------------------------------------------------------- */
+      $("weightPlanForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const curr = parseFloat($("planCurrentKg").value);
+        const targ = parseFloat($("planTargetKg").value);
+        const weeks = parseInt($("planWeeks").value, 10);
+
+        if (!curr || curr < 30 || curr > 350 || !targ || targ < 30 || targ > 350 || !weeks || weeks < 1 || weeks > 104) {
+          showToast("Enter valid weights (30–350 kg) and target weeks (1–104).");
+          return;
+        }
+
+        weightPlan = {
+          currentKg: Math.round(curr * 10) / 10,
+          targetKg: Math.round(targ * 10) / 10,
+          weeks
+        };
+        safeWriteJSON(KEYS.PLAN, weightPlan);
+
+        const plan = computePlanMetrics();
+        dailyGoal = plan.recommendedGoal;
+        localStorage.setItem(KEYS.GOAL, String(dailyGoal));
+
+        renderDashboard();
+        showToast(`Plan updated! Today's goal synced to ${dailyGoal.toLocaleString()} kcal.`);
+      });
+
+      /* ---------------------------------------------------------
+         Desi Food Auto-Suggest & Smart Calorie Estimation
+      --------------------------------------------------------- */
+      const foodNameInput = $("foodNameInput");
+      const suggestList = $("suggestList");
+
+      function renderSuggestions(query) {
+        const q = query.trim().toLowerCase();
+        if (!q) {
+          suggestList.classList.remove("open");
+          currentSuggestions = [];
+          return;
+        }
+
+        const matches = DESI_FOODS.filter((f) => f.name.toLowerCase().includes(q)).slice(0, 12);
+        currentSuggestions = matches;
+        activeSuggestIdx = -1;
+
+        if (matches.length === 0) {
+          suggestList.classList.remove("open");
+          return;
+        }
+
+        suggestList.innerHTML = matches
+          .map(
+            (item, idx) => `
+            <div class="suggest-item" data-idx="${idx}" role="option">
+              <div>
+                <div class="suggest-name">${escapeHtml(item.name)}</div>
+                <div class="suggest-meta">${item.cat} • P: ${item.p}g • C: ${item.c}g • F: ${item.f}g</div>
+              </div>
+              <div class="suggest-kcal">${item.kcal} kcal</div>
+            </div>
+          `
+          )
+          .join("");
+        suggestList.classList.add("open");
+      }
+
+      function applyFoodPreset(item) {
+        foodNameInput.value = item.name;
+        $("foodCaloriesInput").value = item.kcal;
+        $("foodServingsInput").value = 1;
+        $("foodCategoryInput").value = item.cat || "Lunch";
+        $("foodProteinInput").value = item.p;
+        $("foodCarbsInput").value = item.c;
+        $("foodFatsInput").value = item.f;
+        $("lookupStatus").textContent = "Pre-filled (Editable)";
+        suggestList.classList.remove("open");
+        $("foodCaloriesInput").focus();
+      }
+
+      foodNameInput.addEventListener("input", () => {
+        renderSuggestions(foodNameInput.value);
+      });
+
+      foodNameInput.addEventListener("keydown", (e) => {
+        if (!suggestList.classList.contains("open") || currentSuggestions.length === 0) return;
+
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          activeSuggestIdx = (activeSuggestIdx + 1) % currentSuggestions.length;
+          highlightSuggestItem();
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          activeSuggestIdx = (activeSuggestIdx - 1 + currentSuggestions.length) % currentSuggestions.length;
+          highlightSuggestItem();
+        } else if (e.key === "Enter" && activeSuggestIdx >= 0) {
+          e.preventDefault();
+          applyFoodPreset(currentSuggestions[activeSuggestIdx]);
+        } else if (e.key === "Escape") {
+          suggestList.classList.remove("open");
+        }
+      });
+
+      function highlightSuggestItem() {
+        const items = suggestList.querySelectorAll(".suggest-item");
+        items.forEach((el, idx) => {
+          el.classList.toggle("active", idx === activeSuggestIdx);
+          if (idx === activeSuggestIdx) el.scrollIntoView({ block: "nearest" });
+        });
+      }
+
+      suggestList.addEventListener("click", (e) => {
+        const row = e.target.closest(".suggest-item");
+        if (!row) return;
+        const idx = Number(row.dataset.idx);
+        if (currentSuggestions[idx]) {
+          applyFoodPreset(currentSuggestions[idx]);
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".suggest-wrapper")) {
+          suggestList.classList.remove("open");
+        }
+      });
+
+      // Smart Calorie Lookup (Local Desi DB + Keyword Heuristic + Optional Web Fetch Fallback)
+      function estimateCaloriesFromText(query) {
+        const q = query.trim().toLowerCase();
+        // Exact or partial match in Desi DB
+        const exact = DESI_FOODS.find((f) => f.name.toLowerCase().startsWith(q)) ||
+                      DESI_FOODS.find((f) => f.name.toLowerCase().includes(q));
+        if (exact) return exact;
+
+        // Keyword heuristic for custom dishes
+        let kcal = 280, p = 10, c = 32, f = 12, cat = "Lunch";
+        if (/biryani|pulao|fried rice/.test(q)) { kcal = 520; p = 24; c = 60; f = 19; }
+        else if (/karahi|korma|nihari|butter chicken|handi|masala/.test(q)) { kcal = 450; p = 28; c = 12; f = 32; cat = "Dinner"; }
+        else if (/paratha|puri|bhatura|halwa/.test(q)) { kcal = 310; p = 6; c = 38; f = 14; cat = "Breakfast"; }
+        else if (/roti|chapati|phulka/.test(q)) { kcal = 100; p = 3; c = 19; f = 1; cat = "Dinner"; }
+        else if (/naan|kulcha/.test(q)) { kcal = 290; p = 8; c = 46; f = 8; cat = "Dinner"; }
+        else if (/dal|lentil|rajma|chana/.test(q)) { kcal = 250; p = 12; c = 32; f = 8; }
+        else if (/kebab|tikka|grill|tandoori|fish/.test(q)) { kcal = 290; p = 28; c = 6; f = 16; cat = "Dinner"; }
+        else if (/samosa|pakora|chaat|fries|burger|roll|shawarma/.test(q)) { kcal = 340; p = 10; c = 38; f = 16; cat = "Snacks & Chai"; }
+        else if (/chai|tea|coffee|lassi|juice|shake/.test(q)) { kcal = 150; p = 4; c = 20; f = 6; cat = "Snacks & Chai"; }
+        else if (/gulab|jalebi|kheer|ladoo|barfi|cake|sweet|ice cream/.test(q)) { kcal = 240; p = 3; c = 34; f = 10; cat = "Snacks & Chai"; }
+        else if (/salad|soup|fruit|apple|banana|egg/.test(q)) { kcal = 120; p = 6; c = 15; f = 4; cat = "Breakfast"; }
+
+        return { name: query.trim(), kcal, p, c, f, cat };
+      }
+
+      $("searchCaloriesBtn").addEventListener("click", async () => {
+        const raw = foodNameInput.value.trim();
+        if (!raw) {
+          showToast("Type a food name first to look up calories.");
+          foodNameInput.focus();
+          return;
+        }
+        $("lookupStatus").textContent = "Searching...";
+        suggestList.classList.remove("open");
+
+        // Try OpenFoodFacts public nutrition API with quick timeout, fallback cleanly to Desi estimator
+        let found = null;
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 3200);
+          const resp = await fetch(
+            `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(raw)}&search_simple=1&action=process&json=1&page_size=3`,
+            { signal: controller.signal }
+          );
+          clearTimeout(timer);
+          if (resp.ok) {
+            const data = await resp.json();
+            const prod = (data.products || []).find((p) => p.nutriments && p.nutriments["energy-kcal_100g"]);
+            if (prod) {
+              const n = prod.nutriments;
+              found = {
+                name: raw,
+                kcal: Math.round(Number(n["energy-kcal_serving"] || n["energy-kcal_100g"])),
+                p: Math.round((Number(n["proteins_serving"] || n["proteins_100g"]) || 0) * 10) / 10,
+                c: Math.round((Number(n["carbohydrates_serving"] || n["carbohydrates_100g"]) || 0) * 10) / 10,
+                f: Math.round((Number(n["fat_serving"] || n["fat_100g"]) || 0) * 10) / 10,
+                cat: $("foodCategoryInput").value
+              };
+            }
+          }
+        } catch (err) {
+          // Offline or blocked CORS -> fallback seamlessly
+        }
+
+        const est = estimateCaloriesFromText(raw);
+        // Prefer Desi DB if exact match exists, otherwise web result or smart heuristic
+        const desiMatch = DESI_FOODS.find((f) => f.name.toLowerCase().includes(raw.toLowerCase()));
+        const chosen = desiMatch || found || est;
+
+        $("foodCaloriesInput").value = chosen.kcal;
+        $("foodProteinInput").value = chosen.p;
+        $("foodCarbsInput").value = chosen.c;
+        $("foodFatsInput").value = chosen.f;
+        if (chosen.cat) $("foodCategoryInput").value = chosen.cat;
+
+        $("lookupStatus").textContent = desiMatch
+          ? "Desi DB Match (Editable)"
+          : found
+          ? "Web Lookup Filled (Editable)"
+          : "Smart Estimate (Editable)";
+        showToast(`Pre-filled ~${chosen.kcal} kcal for "${raw}" — edit if needed.`);
+      });
+
+      // Render Quick Preset Chips
+      (function initPresetChips() {
+        const wrap = $("presetChips");
+        QUICK_PRESETS.forEach((label) => {
+          const item = DESI_FOODS.find((f) => f.name === label);
+          if (!item) return;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip";
+          btn.textContent = `${item.name.split("(")[0].trim()} (${item.kcal})`;
+          btn.addEventListener("click", () => applyFoodPreset(item));
+          wrap.appendChild(btn);
+        });
+      })();
+
+      /* ---------------------------------------------------------
+         Add Food & Activity Entries
+      --------------------------------------------------------- */
+      $("foodForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = foodNameInput.value.trim();
+        const baseKcal = parseFloat($("foodCaloriesInput").value);
+        const servings = Math.max(0.1, parseFloat($("foodServingsInput").value) || 1);
+        const category = $("foodCategoryInput").value;
+        const protein = (parseFloat($("foodProteinInput").value) || 0) * servings;
+        const carbs = (parseFloat($("foodCarbsInput").value) || 0) * servings;
+        const fats = (parseFloat($("foodFatsInput").value) || 0) * servings;
+
+        if (!name || isNaN(baseKcal) || baseKcal < 0) {
+          showToast("Please enter a food name and valid calories.");
+          return;
+        }
+
+        const totalCalories = Math.round(baseKcal * servings);
+        const entry = {
+          id: "hb_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          type: "food",
+          name,
+          calories: totalCalories,
+          servings,
+          category,
+          protein: Math.round(protein * 10) / 10,
+          carbs: Math.round(carbs * 10) / 10,
+          fats: Math.round(fats * 10) / 10,
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        };
+
+        if (!entriesByDate[selectedDate]) entriesByDate[selectedDate] = [];
+        entriesByDate[selectedDate].unshift(entry);
+        safeWriteJSON(KEYS.ENTRIES, entriesByDate);
+
+        // Reset food inputs
+        foodNameInput.value = "";
+        $("foodCaloriesInput").value = "";
+        $("foodServingsInput").value = "1";
+        $("foodProteinInput").value = "";
+        $("foodCarbsInput").value = "";
+        $("foodFatsInput").value = "";
+        $("lookupStatus").textContent = "";
+
+        renderDashboard();
+        showToast(`Added ${name} (${totalCalories} kcal)`);
+      });
+
+      $("activityForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = $("actNameInput").value.trim();
+        const calories = Math.round(parseFloat($("actCaloriesInput").value));
+
+        if (!name || isNaN(calories) || calories <= 0) {
+          showToast("Enter an activity name and burned calories.");
+          return;
+        }
+
+        const entry = {
+          id: "hb_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          type: "activity",
+          name,
+          calories,
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        };
+
+        if (!entriesByDate[selectedDate]) entriesByDate[selectedDate] = [];
+        entriesByDate[selectedDate].unshift(entry);
+        safeWriteJSON(KEYS.ENTRIES, entriesByDate);
+
+        $("actNameInput").value = "";
+        $("actCaloriesInput").value = "";
+        renderDashboard();
+        showToast(`Logged workout: -${calories} kcal burned`);
+      });
+
+      /* ---------------------------------------------------------
+         Edit & Delete Log Entries
+      --------------------------------------------------------- */
+      const editModal = $("editModal");
+
+      $("logList").addEventListener("click", (e) => {
+        const delBtn = e.target.closest("[data-del-id]");
+        if (delBtn) {
+          const id = delBtn.dataset.delId;
+          entriesByDate[selectedDate] = (entriesByDate[selectedDate] || []).filter((x) => x.id !== id);
+          safeWriteJSON(KEYS.ENTRIES, entriesByDate);
+          renderDashboard();
+          showToast("Entry deleted.");
+          return;
+        }
+
+        const editBtn = e.target.closest("[data-edit-id]");
+        if (editBtn) {
+          const id = editBtn.dataset.editId;
+          const item = (entriesByDate[selectedDate] || []).find((x) => x.id === id);
+          if (!item) return;
+
+          $("editEntryId").value = item.id;
+          $("editNameInput").value = item.name;
+          $("editCaloriesInput").value = item.calories;
+
+          const isAct = item.type === "activity";
+          $("editCategoryGroup").style.display = isAct ? "none" : "flex";
+          $("editMacrosGroup").style.display = isAct ? "none" : "grid";
+
+          if (!isAct) {
+            $("editCategoryInput").value = item.category || "Lunch";
+            $("editProteinInput").value = item.protein || 0;
+            $("editCarbsInput").value = item.carbs || 0;
+            $("editFatsInput").value = item.fats || 0;
+          }
+
+          editModal.classList.add("open");
+        }
+      });
+
+      function closeEditModal() {
+        editModal.classList.remove("open");
+      }
+
+      $("closeModalBtn").addEventListener("click", closeEditModal);
+      $("cancelEditBtn").addEventListener("click", closeEditModal);
+      editModal.addEventListener("click", (e) => {
+        if (e.target === editModal) closeEditModal();
+      });
+
+      $("editEntryForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = $("editEntryId").value;
+        const list = entriesByDate[selectedDate] || [];
+        const idx = list.findIndex((x) => x.id === id);
+        if (idx === -1) return;
+
+        const item = list[idx];
+        item.name = $("editNameInput").value.trim() || item.name;
+        item.calories = Math.max(0, Math.round(parseFloat($("editCaloriesInput").value) || 0));
+
+        if (item.type !== "activity") {
+          item.category = $("editCategoryInput").value;
+          item.protein = Math.max(0, parseFloat($("editProteinInput").value) || 0);
+          item.carbs = Math.max(0, parseFloat($("editCarbsInput").value) || 0);
+          item.fats = Math.max(0, parseFloat($("editFatsInput").value) || 0);
+        }
+
+        safeWriteJSON(KEYS.ENTRIES, entriesByDate);
+        closeEditModal();
+        renderDashboard();
+        showToast("Entry updated.");
+      });
+
+      /* ---------------------------------------------------------
+         Header Controls, Filters, Coach Toggle & CSV Export
+      --------------------------------------------------------- */
+      function shiftDate(days) {
+        const parts = selectedDate.split("-").map(Number);
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        dt.setDate(dt.getDate() + days);
+        const off = dt.getTimezoneOffset();
+        selectedDate = new Date(dt.getTime() - off * 60000).toISOString().slice(0, 10);
+        datePicker.value = selectedDate;
+        renderDashboard();
+      }
+
+      datePicker.value = selectedDate;
+      datePicker.addEventListener("change", () => {
+        if (datePicker.value) {
+          selectedDate = datePicker.value;
+          renderDashboard();
+        }
+      });
+
+      $("prevDayBtn").addEventListener("click", () => shiftDate(-1));
+      $("nextDayBtn").addEventListener("click", () => shiftDate(1));
+      $("todayBtn").addEventListener("click", () => {
+        selectedDate = getTodayISO();
+        datePicker.value = selectedDate;
+        renderDashboard();
+      });
+
+      $("editGoalBtn").addEventListener("click", () => {
+        const next = prompt("Enter your daily calorie goal (kcal):", String(dailyGoal));
+        if (next === null) return;
+        const parsed = parseInt(next, 10);
+        if (!parsed || parsed < 800 || parsed > 10000) {
+          showToast("Please enter a valid goal between 800 and 10,000 kcal.");
+          return;
+        }
+        dailyGoal = parsed;
+        localStorage.setItem(KEYS.GOAL, String(dailyGoal));
+        renderDashboard();
+        showToast(`Daily calorie goal updated to ${dailyGoal.toLocaleString()} kcal.`);
+      });
+
+      $("logSearchInput").addEventListener("input", renderLogList);
+      $("logCategoryFilter").addEventListener("change", renderLogList);
+
+      // Coach Banner Toggle & Refresh
+      function applyCoachVisibility() {
+        $("coachBody").style.display = coachVisible ? "block" : "none";
+        $("toggleCoachBtn").textContent = coachVisible ? "Hide" : "Show";
+      }
+      applyCoachVisibility();
+
+      $("toggleCoachBtn").addEventListener("click", () => {
+        coachVisible = !coachVisible;
+        localStorage.setItem(KEYS.COACH_VISIBLE, String(coachVisible));
+        applyCoachVisibility();
+      });
+
+      $("refreshCoachBtn").addEventListener("click", () => {
+        updateCoachAnalysis();
+        showToast("Coach Flash Analysis refreshed.");
+      });
+
+      // CSV Export
+      $("exportCsvBtn").addEventListener("click", () => {
+        const rows = [["Date", "Type", "Category", "Name", "Servings", "Calories_kcal", "Protein_g", "Carbs_g", "Fats_g", "Time"]];
+        const dates = Object.keys(entriesByDate).sort();
+        dates.forEach((d) => {
+          (entriesByDate[d] || []).forEach((item) => {
+            rows.push([
+              d,
+              item.type || "food",
+              item.type === "activity" ? "Workout" : (item.category || "Meal"),
+              `"${String(item.name || "").replace(/"/g, '""')}"`,
+              item.servings || 1,
+              item.calories || 0,
+              item.protein || 0,
+              item.carbs || 0,
+              item.fats || 0,
+              item.time || ""
+            ]);
+          });
+        });
+
+        if (rows.length === 1) {
+          showToast("No entries logged yet to export.");
+          return;
+        }
+
+        const csvString = rows.map((r) => r.join(",")).join("\n");
+        const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `halka-boss-log-${selectedDate}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Exported Halka boss CSV log!");
+      });
+
+      /* ---------------------------------------------------------
+         Initial Boot
+      --------------------------------------------------------- */
+      populateProfileInputs();
+      renderDashboard();
+    })();
+  </script>
+</body>
+</html>
